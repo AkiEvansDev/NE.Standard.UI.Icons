@@ -79,7 +79,8 @@ public static class MaterialWebIconExtensions
             Source = "NE.Standard.UI.Web.Icons.Material.Client.dist.ui-icons-material.woff2",
             ResourceAssemblyName = typeof(MaterialWebIconExtensions).Assembly.GetName().Name,
             PublicPath = FontPath,
-            Order = 100
+            Order = 100,
+            PreloadMarker = "ui-icon-glyph--ms-"
         };
 
         _ = services.AddSingleton(font);
