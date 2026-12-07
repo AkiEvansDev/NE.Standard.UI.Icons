@@ -99,10 +99,19 @@ internal static class MaterialIconStylesheet
             .Append("--ui-icon-font: \"")
             .Append(FontFamily)
             .Append("\"; --ui-icon-glyph: \"")
-            // The ligature is the glyph's own name, underscores and all; the class carries the hyphenated
-            // spelling because that is what a CSS identifier reads as one word.
-            .Append(name.Replace('-', '_'))
+            // The ligature is the glyph's own name, underscores and all (or the codepoint of a glyph retired upstream in 2.x);
+            // the class carries the hyphenated spelling because that is what a CSS identifier reads as one word.
+            .Append(ResolveGlyphContent(name))
             .Append("\"; --ui-icon-fill: ")
             .Append(fill.ToString(CultureInfo.InvariantCulture))
             .Append("; ");
+
+    private static string ResolveGlyphContent(string name)
+        => name switch
+        {
+            "backup" => "\\e864",
+            "crop-landscape" => "\\e3c3",
+            "mode-standby" => "\\f037",
+            _ => name.Replace('-', '_')
+        };
 }

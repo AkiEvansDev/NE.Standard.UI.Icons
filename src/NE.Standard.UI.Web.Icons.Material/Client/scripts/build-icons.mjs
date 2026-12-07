@@ -61,8 +61,10 @@ function readNames() {
 const names = readNames();
 
 // Subsetting to every name drops the parts of the file a UI never reaches, while keeping the ligature lookups
-// for exactly these names — which is how a glyph is addressed at all.
-const font = await subsetFont(readFileSync(SOURCE), names.join(" "), {
+// for exactly these names — which is how a glyph is addressed at all — plus the codepoints of glyphs retired
+// upstream during 2.x so their [Obsolete] constants keep drawing.
+const RETIRED_CODEPOINTS = [0xe864, 0xe3c3, 0xf037];
+const font = await subsetFont(readFileSync(SOURCE), `${names.join(" ")} ${String.fromCodePoint(...RETIRED_CODEPOINTS)}`, {
     targetFormat: "woff2",
     variationAxes: { wght: 400, GRAD: 0 }
 });

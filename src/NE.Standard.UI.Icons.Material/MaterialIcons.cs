@@ -381,7 +381,6 @@ public static partial class MaterialIcons
     public const string BacklightLow = "ms-backlight-low";
     public const string Backpack = "ms-backpack";
     public const string Backspace = "ms-backspace";
-    public const string Backup = "ms-backup";
     public const string BackupTable = "ms-backup-table";
     public const string Badge = "ms-badge";
     public const string BadgeCriticalBattery = "ms-badge-critical-battery";
@@ -750,6 +749,7 @@ public static partial class MaterialIcons
     public const string ChessPawn = "ms-chess-pawn";
     public const string ChessPawn2 = "ms-chess-pawn-2";
     public const string ChessQueen = "ms-chess-queen";
+    public const string ChessQueenOff = "ms-chess-queen-off";
     public const string ChessRook = "ms-chess-rook";
     public const string ChevronBackward = "ms-chevron-backward";
     public const string ChevronForward = "ms-chevron-forward";
@@ -921,7 +921,6 @@ public static partial class MaterialIcons
     public const string Crop75 = "ms-crop-7-5";
     public const string Crop916 = "ms-crop-9-16";
     public const string CropFree = "ms-crop-free";
-    public const string CropLandscape = "ms-crop-landscape";
     public const string CropPortrait = "ms-crop-portrait";
     public const string CropRotate = "ms-crop-rotate";
     public const string CropSquare = "ms-crop-square";
@@ -1097,6 +1096,7 @@ public static partial class MaterialIcons
     public const string DocumentScanner = "ms-document-scanner";
     public const string DocumentSearch = "ms-document-search";
     public const string DocumentShare = "ms-document-share";
+    public const string DocumentShareOff = "ms-document-share-off";
     public const string DocumentShareStack = "ms-document-share-stack";
     public const string Domain = "ms-domain";
     public const string DomainAdd = "ms-domain-add";
@@ -1541,6 +1541,7 @@ public static partial class MaterialIcons
     public const string FrameExclamation = "ms-frame-exclamation";
     public const string FrameInspect = "ms-frame-inspect";
     public const string FramePerson = "ms-frame-person";
+    public const string FramePerson2 = "ms-frame-person-2";
     public const string FramePersonMic = "ms-frame-person-mic";
     public const string FramePersonOff = "ms-frame-person-off";
     public const string FrameReload = "ms-frame-reload";
@@ -2102,6 +2103,7 @@ public static partial class MaterialIcons
     public const string MagnifyFullscreen = "ms-magnify-fullscreen";
     public const string Mail = "ms-mail";
     public const string MailAsterisk = "ms-mail-asterisk";
+    public const string MailGear = "ms-mail-gear";
     public const string MailLock = "ms-mail-lock";
     public const string MailOff = "ms-mail-off";
     public const string MailPerson = "ms-mail-person";
@@ -2261,7 +2263,6 @@ public static partial class MaterialIcons
     public const string ModeNight = "ms-mode-night";
     public const string ModeOfTravel = "ms-mode-of-travel";
     public const string ModeOffOn = "ms-mode-off-on";
-    public const string ModeStandby = "ms-mode-standby";
     public const string ModelTraining = "ms-model-training";
     public const string Modeling = "ms-modeling";
     public const string Money = "ms-money";
@@ -2749,7 +2750,11 @@ public static partial class MaterialIcons
     public const string PrintConnect = "ms-print-connect";
     public const string PrintDisabled = "ms-print-disabled";
     public const string PrintError = "ms-print-error";
+    public const string PrintLandscapeLong = "ms-print-landscape-long";
+    public const string PrintLandscapeShort = "ms-print-landscape-short";
     public const string PrintLock = "ms-print-lock";
+    public const string PrintPortraitLong = "ms-print-portrait-long";
+    public const string PrintPortraitShort = "ms-print-portrait-short";
     public const string Priority = "ms-priority";
     public const string PriorityHigh = "ms-priority-high";
     public const string Privacy = "ms-privacy";
@@ -3611,6 +3616,7 @@ public static partial class MaterialIcons
     public const string TouchApp = "ms-touch-app";
     public const string TouchDouble = "ms-touch-double";
     public const string TouchDouble2 = "ms-touch-double-2";
+    public const string TouchDouble2Hold = "ms-touch-double-2-hold";
     public const string TouchLong = "ms-touch-long";
     public const string TouchTriple = "ms-touch-triple";
     public const string TouchpadMouse = "ms-touchpad-mouse";
