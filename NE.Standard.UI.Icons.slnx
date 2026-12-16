@@ -12,6 +12,10 @@
     <Project Path="examples/DemoApp.Icons.Web/DemoApp.Icons.Web.csproj" />
   </Folder>
 
+  <Folder Name="/tests/">
+    <Project Path="tests/NE.Test.Standard.UI.Icons/NE.Test.Standard.UI.Icons.csproj" />
+  </Folder>
+
   <Folder Name="/solution/">
     <File Path=".editorconfig" />
     <File Path="global.json" />

@@ -8,6 +8,7 @@ internal sealed class MaterialView : IconsDemoView, IUIViewDefinition
     /// <summary>Ids of the fields the gallery's rules name; bound, since a windowed host resolves them server-side.</summary>
     private const string SearchId = "icons-search";
     private const string StyleId = "icons-style";
+    private const string SnippetId = "icons-snippet";
 
     public static string ViewKey => "icons.material";
 
@@ -17,15 +18,17 @@ internal sealed class MaterialView : IconsDemoView, IUIViewDefinition
 
     protected override string Description => "icons-demo.material.description";
 
-    /// <summary>The controls above the gallery, then the gallery filling what is left.</summary>
+    /// <summary>The controls and live C# snippet inspector above the gallery, then the gallery filling what is left.</summary>
     protected override IVisualComponent CreateContent()
         => new ContainerComponent()
             .SetPadding(UIThickness.All(24, 4, 24, 24))
             .SetHeight(UILayoutLength.Fill())
             .SetRow(1, UIGridUnit.Auto())
+            .AddRow(UIGridUnit.Auto())
             .AddRow(UIGridUnit.Star())
             .AddChild(CreateControls().SetPlacement(1, 1, 24, 1))
-            .AddChild(CreateGallery().SetPlacement(1, 2, 24, 1));
+            .AddChild(CreateInspector().SetPlacement(1, 2, 24, 1))
+            .AddChild(CreateGallery().SetPlacement(1, 3, 24, 1));
 
     /// <summary>The search box, the drawing selector and the count, wrapping onto a second line where the three do not fit.</summary>
     private static StackPanelComponent CreateControls()
@@ -50,6 +53,7 @@ internal sealed class MaterialView : IconsDemoView, IUIViewDefinition
                     new OptionItem { Id = IconsCatalog.OutlinedStyle, Title = "icons-demo.style.outlined" }
                 ])
                 .BindValue<IconsController>(static c => c.Style)
+                .OnChange(nameof(IconsController.StyleChanged))
                 .SetAppearance(UIInputAppearance.Filled)
                 .SetWidth(UILayoutLength.Absolute(160))
             )
@@ -58,6 +62,35 @@ internal sealed class MaterialView : IconsDemoView, IUIViewDefinition
                 .BindTitle<IconsController>(static c => c.Icons.Caption)
                 .SetVerticalAlignment(UIAlignment.Center)
             );
+
+    private static SurfaceComponent CreateInspector()
+        => new SurfaceComponent()
+            .SetSurface(UISurfaceStyle.Surface)
+            .SetPadding(UIThickness.All(14, 10, 14, 10))
+            .SetMargin(UIThickness.All(0, 0, 0, 12))
+            .SetContent(UILayout.Ends(
+                UILayout.Row(14,
+                    new IconComponent().BindIcon<IconsController>(static c => c.SelectedGlyph).SetSize(UISize.Small),
+                    new IconComponent().BindIcon<IconsController>(static c => c.SelectedGlyph).SetSize(UISize.Medium).SetColor(UIThemeColor.Primary),
+                    new IconComponent().BindIcon<IconsController>(static c => c.SelectedGlyph).SetSize(UISize.Large).SetColor(UIThemeColor.FromStyle(UIColorStyle.Success)),
+                    new IconComponent().BindIcon<IconsController>(static c => c.SelectedGlyph).SetWidth(UILayoutLength.Absolute(32)).SetColor(UIThemeColor.FromStyle(UIColorStyle.Warning)),
+                    new BadgeComponent().SetVariant(UIBadgeVariant.Primary).BindIcon<IconsController>(static c => c.SelectedGlyph).SetTitle("icons-demo.pick-hint")
+                ).SetWrap(true),
+                new TextInputComponent(SnippetId)
+                    .SetAccessibleName("icons-demo.snippet")
+                    .SetAppearance(UIInputAppearance.Filled)
+                    .SetSize(UISize.Small)
+                    .SetIsReadOnly(true)
+                    .SetWidth(UIResponsive<UILayoutLength>.Create(UILayoutLength.Fill(), sm: UILayoutLength.Absolute(340)))
+                    .BindValue<IconsController>(static c => c.SelectedSnippet)
+                    .AddTrailingAction(new ButtonComponent()
+                        .SetVariant(UIButtonVariant.Ghost)
+                        .SetSize(UISize.Small)
+                        .SetIcon(MaterialIcons.Outlined(MaterialIcons.ContentCopy))
+                        .SetTooltip("icons-demo.copy")
+                        .InteractOn(EventNames.Click, CopyToClipboardEffect.ValueOf(SnippetId))
+                    )
+            ));
 
     /// <summary>The windowed gallery: a hundred tiles at a time, the search and the drawing resolved on the server.</summary>
     private static ItemsViewComponent CreateGallery()
@@ -76,6 +109,8 @@ internal sealed class MaterialView : IconsDemoView, IUIViewDefinition
 
     private static SurfaceComponent CreateTile()
         => new SurfaceComponent()
+            .SetClickable(true)
+            .OnClick(nameof(IconsController.SelectIcon), UIAction.ArgCurrentItemKey("id"))
             .SetPadding(UIThickness.Uniform(12))
             .SetBorderThickness(UIThickness.Uniform(1))
             .SetBorderRadius(UICornerRadius.Uniform(8))

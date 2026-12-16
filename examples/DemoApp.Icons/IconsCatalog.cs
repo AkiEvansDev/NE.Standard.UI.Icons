@@ -78,4 +78,19 @@ internal static class IconsCatalog
     /// <summary>What the icon component is given: the constant's value, plus the suffix for the outlined drawing.</summary>
     public static string Draw(IconName name, IconsQuery query)
         => query.Style == OutlinedStyle ? MaterialIcons.Outlined(name.Glyph) : name.Glyph;
+
+    /// <summary>Finds an icon entry by its base glyph value, falling back to the first entry in the set.</summary>
+    public static IconName FindOrFirst(string? glyph)
+    {
+        if (!string.IsNullOrEmpty(glyph))
+        {
+            for (var i = 0; i < Names.Length; i++)
+            {
+                if (string.Equals(Names[i].Glyph, glyph, StringComparison.Ordinal))
+                    return Names[i];
+            }
+        }
+
+        return Names[0];
+    }
 }

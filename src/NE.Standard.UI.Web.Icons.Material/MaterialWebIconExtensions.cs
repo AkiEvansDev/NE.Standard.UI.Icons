@@ -69,38 +69,59 @@ public static class MaterialWebIconExtensions
         if (!added)
             return registration;
 
-        // The font is its own asset, not a data URI in the stylesheet: base64 grows it by a third, and it could not be
-        // cached apart from rules that change with every registration.
-        WebAssetDescriptor font = new()
-        {
-            Key = FontKey,
-            Kind = UIWebAssetKind.Font,
-            SourceKind = UIWebAssetSourceKind.EmbeddedResource,
-            Source = "NE.Standard.UI.Web.Icons.Material.Client.dist.ui-icons-material.woff2",
-            ResourceAssemblyName = typeof(MaterialWebIconExtensions).Assembly.GetName().Name,
-            PublicPath = FontPath,
-            Order = 100,
-            PreloadMarker = "ui-icon-glyph--ms-"
-        };
-
-        _ = services.AddSingleton(font);
+        _ = services.AddSingleton(provider => new MaterialFontHolder(BuildFontDescriptor(registration, provider.GetService<IWebMappedGlyphs>()?.MappedIcons)));
+        _ = services.AddSingleton(static provider => provider.GetRequiredService<MaterialFontHolder>().Font);
 
         // What a framework glyph mapped onto one of the pack's (MapUIGlyph) is drawn by.
         _ = services.AddSingleton<IWebIconPack>(new MaterialWebIconPack());
 
         // A factory, so the stylesheet is written after every AddMaterialWebIcons call has had its say rather
         // than at the first.
-        _ = services.AddSingleton(_ => new WebAssetDescriptor
+        _ = services.AddSingleton(provider => new WebAssetDescriptor
         {
             Key = "ui-icons-material.css",
             Kind = UIWebAssetKind.Css,
             SourceKind = UIWebAssetSourceKind.Content,
             Source = "material-symbols-rounded",
-            Content = MaterialIconStylesheet.Build(registration, font.ResolveVersionedPublicPath()),
+            Content = MaterialIconStylesheet.Build(registration, provider.GetRequiredService<MaterialFontHolder>().Font.ResolveVersionedPublicPath()),
             PublicPath = "/_ne/css/ui-icons-material.css",
             Order = 101
         });
 
         return registration;
     }
+
+    private static WebAssetDescriptor BuildFontDescriptor(MaterialIconRegistration registration, System.Collections.Generic.IReadOnlyCollection<string>? mappedIcons)
+    {
+        if (MaterialFontSubsetter.TrySubset(registration, mappedIcons) is { } subsetBytes)
+        {
+            return new WebAssetDescriptor
+            {
+                Key = FontKey,
+                Kind = UIWebAssetKind.Font,
+                SourceKind = UIWebAssetSourceKind.Content,
+                Source = MaterialFontSubsetter.ResourceName,
+                ContentBytes = subsetBytes,
+                PublicPath = FontPath,
+                Order = 100,
+                PreloadMarker = "ui-icon-glyph--ms-"
+            };
+        }
+
+        // The font is its own asset, not a data URI in the stylesheet: base64 grows it by a third, and it could not be
+        // cached apart from rules that change with every registration.
+        return new WebAssetDescriptor
+        {
+            Key = FontKey,
+            Kind = UIWebAssetKind.Font,
+            SourceKind = UIWebAssetSourceKind.EmbeddedResource,
+            Source = MaterialFontSubsetter.ResourceName,
+            ResourceAssemblyName = typeof(MaterialWebIconExtensions).Assembly.GetName().Name,
+            PublicPath = FontPath,
+            Order = 100,
+            PreloadMarker = "ui-icon-glyph--ms-"
+        };
+    }
+
+    private sealed record MaterialFontHolder(WebAssetDescriptor Font);
 }

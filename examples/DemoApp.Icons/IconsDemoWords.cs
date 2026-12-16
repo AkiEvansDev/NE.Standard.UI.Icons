@@ -26,7 +26,10 @@ internal static class IconsDemoWords
         ["icons-demo.caption.all.other"] = "{count} names in Material Symbols.",
         ["icons-demo.caption.matches.one"] = "{count} of {whole} names in Material Symbols matches “{query}”.",
         ["icons-demo.caption.matches.other"] = "{count} of {whole} names in Material Symbols match “{query}”.",
-        ["icons-demo.empty"] = "No name matches."
+        ["icons-demo.empty"] = "No name matches.",
+        ["icons-demo.snippet"] = "C# identifier",
+        ["icons-demo.copy"] = "Copy C# expression",
+        ["icons-demo.pick-hint"] = "Click any tile"
     };
 
     // Chinese has one plural form, so a plural key has only its ".other".
@@ -41,7 +44,10 @@ internal static class IconsDemoWords
         ["icons-demo.style.outlined"] = "描边",
         ["icons-demo.caption.all.other"] = "Material Symbols 共有 {count} 个名称。",
         ["icons-demo.caption.matches.other"] = "Material Symbols 的 {whole} 个名称中有 {count} 个匹配“{query}”。",
-        ["icons-demo.empty"] = "没有匹配的名称。"
+        ["icons-demo.empty"] = "没有匹配的名称。",
+        ["icons-demo.snippet"] = "C# 标识符",
+        ["icons-demo.copy"] = "复制 C# 表达式",
+        ["icons-demo.pick-hint"] = "点击任意图标"
     };
 
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Build()

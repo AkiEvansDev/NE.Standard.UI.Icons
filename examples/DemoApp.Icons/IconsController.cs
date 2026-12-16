@@ -21,8 +21,36 @@ internal sealed partial class IconsController : UIControllerBase
     [RecursiveMember]
     public partial string Style { get; set; } = IconsCatalog.FilledStyle;
 
+    [RecursiveMember]
+    public partial string SelectedBaseGlyph { get; set; } = MaterialIcons.Search;
+
+    [RecursiveMember]
+    public partial string SelectedGlyph { get; set; } = MaterialIcons.Search;
+
+    [RecursiveMember]
+    public partial string SelectedSnippet { get; set; } = "MaterialIcons.Search";
+
     [RecursiveMember(false)]
     public IconsSource Icons { get; } = new();
+
+    [UICommand]
+    public void SelectIcon(string id)
+    {
+        SelectedBaseGlyph = id;
+        UpdateSelectedSnippet();
+    }
+
+    [UICommand]
+    public void StyleChanged()
+        => UpdateSelectedSnippet();
+
+    private void UpdateSelectedSnippet()
+    {
+        IconName found = IconsCatalog.FindOrFirst(SelectedBaseGlyph);
+        var outlined = Style == IconsCatalog.OutlinedStyle;
+        SelectedGlyph = outlined ? MaterialIcons.Outlined(found.Glyph) : found.Glyph;
+        SelectedSnippet = outlined ? $"MaterialIcons.Outlined(MaterialIcons.{found.Name})" : $"MaterialIcons.{found.Name}";
+    }
 
     /// <summary>
     /// Reads the first window here rather than leaving it to the client, so the page paints with tiles in it.

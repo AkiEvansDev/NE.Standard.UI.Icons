@@ -22,9 +22,11 @@ that sets `NEStandardUIImplicitUsings` to `false` writes its own.
 | [Material Symbols](https://fonts.google.com/icons) | Rounded, filled and outlined | 3 949 | [`NE.Standard.UI.Icons.Material`](https://www.nuget.org/packages/NE.Standard.UI.Icons.Material) | [`NE.Standard.UI.Web.Icons.Material`](https://www.nuget.org/packages/NE.Standard.UI.Web.Icons.Material) |
 
 The set is complete, and the package ships no stylesheet: the whole of it written out would be over half a megabyte
-of CSS per drawing, over a megabyte for both, while an application draws tens of glyphs. The font ships in the
-assembly instead — every glyph, 388 KB, preloaded by every page's head and cached for a year under its versioned address, so a
-glyph is not a blank box on a cold load — and the stylesheet a browser receives names only what the application registered.
+of CSS per drawing, over a megabyte for both, while an application draws tens of glyphs. The full font ships embedded in the
+assembly (`388 KB`), and at startup the pack builds one stylesheet from everything the application registered — and, for named
+registrations, subsets `ui-icons-material.woff2` in WOFF2 space down to only those glyphs plus any `MapUIGlyph` targets
+(`MaterialIconScope.All` serves the full embedded font). The resulting font is preloaded by every page's head and cached for a
+year under its versioned address, so a glyph is not a blank box on a cold load.
 
 The two drawings are one font, told apart by its `FILL` axis. A filled glyph survives being asked for at 12 or 14
 pixels — it has no stroke to run out of pixels — so reach for Fill where an icon sits next to small text, and for
@@ -83,7 +85,7 @@ services.MapUIGlyph(UIGlyphs.Delete, MaterialIcons.Outlined(MaterialIcons.Delete
 ```
 
 Every place the glyph is an icon value follows, on the first paint and every update. The target needs no registration of its own,
-only the pack; a name the pack does not know fails the startup. A mark the framework's stylesheet draws itself (a select's chevron)
+only the pack — `MaterialFontSubsetter` reads mapped targets from `IWebMappedGlyphs` so they stay in the subsetted font; a name the pack does not know fails the startup. A mark the framework's stylesheet draws itself (a select's chevron)
 keeps the framework's face.
 
 ## The demo
