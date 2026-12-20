@@ -78,21 +78,6 @@ public sealed partial class MaterialIconStylesheetTests
     }
 
     [Fact]
-    public void RetiredAliasesStillBuildAndWriteTheirCodepoints()
-    {
-#pragma warning disable CS0618
-        var css = Build(new MaterialIconRegistration().Add(MaterialIconStyle.Fill, MaterialIcons.Backup, MaterialIcons.CropLandscape, MaterialIcons.ModeStandby));
-#pragma warning restore CS0618
-
-        Assert.Contains(".ui-icon-glyph--ms-backup { ", css, StringComparison.Ordinal);
-        Assert.Contains("--ui-icon-glyph: \"\\e864\";", css, StringComparison.Ordinal);
-        Assert.Contains(".ui-icon-glyph--ms-crop-landscape { ", css, StringComparison.Ordinal);
-        Assert.Contains("--ui-icon-glyph: \"\\e3c3\";", css, StringComparison.Ordinal);
-        Assert.Contains(".ui-icon-glyph--ms-mode-standby { ", css, StringComparison.Ordinal);
-        Assert.Contains("--ui-icon-glyph: \"\\f037\";", css, StringComparison.Ordinal);
-    }
-
-    [Fact]
     public void ANameWithoutThePrefixNamesTheSameGlyph()
         => Assert.Equal(Build(new MaterialIconRegistration().Add(MaterialIconStyle.Fill, MaterialIcons.Settings)), Build(new MaterialIconRegistration().Add(MaterialIconStyle.Fill, "settings")));
 

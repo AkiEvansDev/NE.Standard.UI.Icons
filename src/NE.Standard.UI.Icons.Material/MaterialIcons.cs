@@ -145,6 +145,8 @@ public static partial class MaterialIcons
     public const string AdsClick = "ms-ads-click";
     public const string Agender = "ms-agender";
     public const string Agriculture = "ms-agriculture";
+    public const string AiGlasses = "ms-ai-glasses";
+    public const string AiGlassesSound = "ms-ai-glasses-sound";
     public const string Air = "ms-air";
     public const string AirFreshener = "ms-air-freshener";
     public const string AirPurifier = "ms-air-purifier";
@@ -467,6 +469,9 @@ public static partial class MaterialIcons
     public const string BatteryUnknown = "ms-battery-unknown";
     public const string BatteryVeryLow = "ms-battery-very-low";
     public const string BeachAccess = "ms-beach-access";
+    public const string BeamHigh = "ms-beam-high";
+    public const string BeamLow = "ms-beam-low";
+    public const string BeamMid = "ms-beam-mid";
     public const string Bed = "ms-bed";
     public const string BedroomBaby = "ms-bedroom-baby";
     public const string BedroomChild = "ms-bedroom-child";
@@ -1286,8 +1291,6 @@ public static partial class MaterialIcons
     public const string EyeTracking = "ms-eye-tracking";
     public const string Eyebrow = "ms-eyebrow";
     public const string Eyeglasses = "ms-eyeglasses";
-    public const string Eyeglasses2 = "ms-eyeglasses-2";
-    public const string Eyeglasses2Sound = "ms-eyeglasses-2-sound";
     public const string Eyeglasses3 = "ms-eyeglasses-3";
     public const string Face = "ms-face";
     public const string Face2 = "ms-face-2";

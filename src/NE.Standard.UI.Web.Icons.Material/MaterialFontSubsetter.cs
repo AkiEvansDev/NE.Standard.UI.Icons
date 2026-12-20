@@ -131,22 +131,11 @@ internal static class MaterialFontSubsetter
         AddAsciiRange(template, keptOldGids, charToNewGid, '_', '_');
         AddAsciiRange(template, keptOldGids, charToNewGid, 'a', 'z');
 
-        List<(ushort Codepoint, ushort NewGid)> retiredSegments = [];
         List<LigatureRule> ligatures = [with(needed.Count)];
         List<ushort> pairedOutlinedNewGids = [];
 
         foreach (KeyValuePair<string, GlyphStyleNeed> entry in needed)
         {
-            if (TryResolveRetiredCodepoint(entry.Key, out var retiredCodepoint))
-            {
-                if (!template.CodepointToOldGid.TryGetValue(retiredCodepoint, out var oldRetiredOutlined))
-                    continue;
-
-                var targetGid = AllocateIconGlyphs(template, keptOldGids, pairedOutlinedNewGids, oldRetiredOutlined, entry.Value);
-                retiredSegments.Add((retiredCodepoint, targetGid));
-                continue;
-            }
-
             var ligatureText = entry.Key.Replace('-', '_');
 
             if (!template.LigatureToOldOutlinedGid.TryGetValue(ligatureText, out var oldOutlinedGid))
@@ -172,13 +161,12 @@ internal static class MaterialFontSubsetter
         }
 
         pairedOutlinedNewGids.Sort();
-        retiredSegments.Sort(static (left, right) => left.Codepoint.CompareTo(right.Codepoint));
 
         var newNumGlyphs = keptOldGids.Count;
         var newGlyf = BuildTransformedGlyf(template, keptOldGids);
         var newHmtx = BuildHmtx(template, keptOldGids);
         var newMaxp = BuildMaxp(template.MaxpBytes, (ushort)newNumGlyphs);
-        var newCmap = BuildCmap(charToNewGid, retiredSegments);
+        var newCmap = BuildCmap(charToNewGid);
         var newGsub = BuildGsub(template.FeatureVariationsBytes, ligatures, pairedOutlinedNewGids);
 
         return PackWoff2(template.Entries, newNumGlyphs, newGlyf, newHmtx, newMaxp, newCmap, newGsub);
@@ -192,25 +180,6 @@ internal static class MaterialFontSubsetter
             var newGid = (ushort)keptOldGids.Count;
             keptOldGids.Add(oldGid);
             charToNewGid[code] = newGid;
-        }
-    }
-
-    private static bool TryResolveRetiredCodepoint(string name, out ushort codepoint)
-    {
-        switch (name)
-        {
-            case "backup":
-                codepoint = 0xE864;
-                return true;
-            case "crop-landscape":
-                codepoint = 0xE3C3;
-                return true;
-            case "mode-standby":
-                codepoint = 0xF037;
-                return true;
-            default:
-                codepoint = 0;
-                return false;
         }
     }
 
@@ -327,23 +296,16 @@ internal static class MaterialFontSubsetter
         return copy;
     }
 
-    private static byte[] BuildCmap(Dictionary<ushort, ushort> charToNewGid, List<(ushort Codepoint, ushort NewGid)> retiredSegments)
+    private static byte[] BuildCmap(Dictionary<ushort, ushort> charToNewGid)
     {
         List<(ushort Start, ushort End, short Delta)> segments =
         [
             (' ', ' ', (short)(charToNewGid[' '] - ' ')),
             ('0', '9', (short)(charToNewGid['0'] - '0')),
             ('_', '_', (short)(charToNewGid['_'] - '_')),
-            ('a', 'z', (short)(charToNewGid['a'] - 'a'))
+            ('a', 'z', (short)(charToNewGid['a'] - 'a')),
+            (0xFFFF, 0xFFFF, 1)
         ];
-
-        for (var i = 0; i < retiredSegments.Count; i++)
-        {
-            (var code, var gid) = retiredSegments[i];
-            segments.Add((code, code, (short)(gid - code)));
-        }
-
-        segments.Add((0xFFFF, 0xFFFF, 1));
 
         var segCount = segments.Count;
         var segCountX2 = (ushort)(segCount * 2);

@@ -83,13 +83,7 @@ internal sealed class MaterialView : IconsDemoView, IUIViewDefinition
                     .SetIsReadOnly(true)
                     .SetWidth(UIResponsive<UILayoutLength>.Create(UILayoutLength.Fill(), sm: UILayoutLength.Absolute(340)))
                     .BindValue<IconsController>(static c => c.SelectedSnippet)
-                    .AddTrailingAction(new ButtonComponent()
-                        .SetVariant(UIButtonVariant.Ghost)
-                        .SetSize(UISize.Small)
-                        .SetIcon(MaterialIcons.Outlined(MaterialIcons.ContentCopy))
-                        .SetTooltip("icons-demo.copy")
-                        .InteractOn(EventNames.Click, CopyToClipboardEffect.ValueOf(SnippetId))
-                    )
+                    .SetCopyable()
             ));
 
     /// <summary>The windowed gallery: a hundred tiles at a time, the search and the drawing resolved on the server.</summary>
