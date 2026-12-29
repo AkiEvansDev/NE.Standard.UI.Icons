@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using NE.Standard.UI.Web.Abstractions.Theming;
@@ -13,7 +14,7 @@ internal static class MaterialIconStylesheet
     /// <summary>The family the <c>@font-face</c> declares. Prefixed, because a page may host several packs.</summary>
     private const string FontFamily = "ui-icons-material";
 
-    public static string Build(MaterialIconRegistration registration, string fontPath)
+    public static string Build(MaterialIconRegistration registration, string fontPath, IReadOnlyCollection<string>? mappedIcons = null)
     {
         ArgumentNullException.ThrowIfNull(registration);
         ArgumentException.ThrowIfNullOrWhiteSpace(fontPath);
@@ -25,18 +26,20 @@ internal static class MaterialIconStylesheet
         if ((registration.Styles & (MaterialIconStyle.Fill | MaterialIconStyle.Outlined)) == 0 && (registration.IncludesEverything || registration.HasPlainName))
             throw new InvalidOperationException("The Material icon pack was registered without a style. Pass MaterialIconStyle.Fill, Outlined, or both.");
 
-        if (!registration.IncludesEverything && registration.Names.Count == 0)
+        var distinctGlyphCount = CountAndValidateGlyphs(registration, mappedIcons);
+
+        if (!registration.IncludesEverything && distinctGlyphCount == 0)
         {
             throw new InvalidOperationException(
                 "The Material icon pack was registered without any glyphs. Name them with AddMaterialWebIcons(style, MaterialIcons.Settings, …), " +
-                "or pass MaterialIconScope.All when the names come from data and cannot be listed.");
+                "map framework glyphs via MapUIGlyph, or pass MaterialIconScope.All when the names come from data and cannot be listed.");
         }
 
         StringBuilder builder = new();
 
         _ = builder
             .Append("/* Material Symbols Rounded, ")
-            .Append(registration.IncludesEverything ? "every glyph" : registration.Names.Count.ToString(CultureInfo.InvariantCulture) + " registered glyph(s)")
+            .Append(registration.IncludesEverything ? "every glyph" : distinctGlyphCount.ToString(CultureInfo.InvariantCulture) + " registered glyph(s)")
             .AppendLine(". Generated at startup — see MaterialIconStylesheet. */");
 
         // `block` rather than `swap`: no fallback could stand in for a glyph, so the choice is between a
@@ -65,6 +68,34 @@ internal static class MaterialIconStylesheet
         }
 
         return builder.ToString();
+    }
+
+    private static int CountAndValidateGlyphs(MaterialIconRegistration registration, IReadOnlyCollection<string>? mappedIcons)
+    {
+        HashSet<string> distinct = [.. registration.Names];
+
+        if (mappedIcons is null || mappedIcons.Count == 0)
+            return distinct.Count;
+
+        foreach (var rawIcon in mappedIcons)
+        {
+            if (string.IsNullOrWhiteSpace(rawIcon))
+                continue;
+
+            var icon = rawIcon.Trim();
+
+            if (!icon.StartsWith(MaterialIconNames.Prefix, StringComparison.Ordinal))
+                continue;
+
+            var name = MaterialIconRegistration.Normalize(icon, out _);
+
+            if (!MaterialIconNames.Contains(name))
+                throw new InvalidOperationException($"Material has no glyph named '{name}'. Use the MaterialIcons constants — a misspelt name would otherwise render as nothing.");
+
+            _ = distinct.Add(name);
+        }
+
+        return distinct.Count;
     }
 
     /// <summary>

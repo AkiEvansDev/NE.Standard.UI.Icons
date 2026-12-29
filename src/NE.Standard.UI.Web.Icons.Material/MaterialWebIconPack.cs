@@ -15,10 +15,12 @@ internal sealed class MaterialWebIconPack : IWebIconPack
         ArgumentException.ThrowIfNullOrWhiteSpace(icon);
         ArgumentNullException.ThrowIfNull(css);
 
-        if (!icon.StartsWith(MaterialIconNames.Prefix, StringComparison.Ordinal))
+        var trimmed = icon.Trim();
+
+        if (!trimmed.StartsWith(MaterialIconNames.Prefix, StringComparison.Ordinal))
             return false;
 
-        var name = MaterialIconRegistration.Normalize(icon, out var outlined);
+        var name = MaterialIconRegistration.Normalize(trimmed, out var outlined);
 
         if (!MaterialIconNames.Contains(name))
             return false;

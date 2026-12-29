@@ -79,10 +79,15 @@ internal static class MaterialFontSubsetter
         {
             foreach (var rawIcon in mappedIcons)
             {
-                if (string.IsNullOrWhiteSpace(rawIcon) || !rawIcon.StartsWith(MaterialIconNames.Prefix, StringComparison.Ordinal))
+                if (string.IsNullOrWhiteSpace(rawIcon))
                     continue;
 
-                var normalized = MaterialIconRegistration.Normalize(rawIcon.Trim(), out var outlined);
+                var trimmed = rawIcon.Trim();
+
+                if (!trimmed.StartsWith(MaterialIconNames.Prefix, StringComparison.Ordinal))
+                    continue;
+
+                var normalized = MaterialIconRegistration.Normalize(trimmed, out var outlined);
 
                 if (!MaterialIconNames.Contains(normalized))
                     continue;

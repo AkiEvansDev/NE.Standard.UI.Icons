@@ -83,7 +83,7 @@ public static class MaterialWebIconExtensions
             Kind = UIWebAssetKind.Css,
             SourceKind = UIWebAssetSourceKind.Content,
             Source = "material-symbols-rounded",
-            Content = MaterialIconStylesheet.Build(registration, provider.GetRequiredService<MaterialFontHolder>().Font.ResolveVersionedPublicPath()),
+            Content = MaterialIconStylesheet.Build(registration, provider.GetRequiredService<MaterialFontHolder>().Font.ResolveVersionedPublicPath(), provider.GetService<IWebMappedGlyphs>()?.MappedIcons),
             PublicPath = "/_ne/css/ui-icons-material.css",
             Order = 101
         });

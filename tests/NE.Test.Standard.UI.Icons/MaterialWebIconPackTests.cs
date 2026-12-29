@@ -58,6 +58,41 @@ public sealed class MaterialWebIconPackTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => services.AddMaterialWebIcons((MaterialIconStyle)4, MaterialIcons.Settings));
     }
 
+    [Fact]
+    public void MappedFrameworkGlyphsAloneBuildFontFaceStylesheetWithoutDirectRegistrations()
+    {
+        ServiceCollection services = new();
+        _ = services.AddSingleton<IWebMappedGlyphs>(new StubMappedGlyphs([MaterialIcons.Outlined(MaterialIcons.ContentCopy)]));
+        _ = services.AddMaterialWebIcons();
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+        var stylesheet = Assert.Single(provider.GetServices<WebAssetDescriptor>(), static asset => asset.Kind == UIWebAssetKind.Css).Content;
+
+        Assert.NotNull(stylesheet);
+        Assert.Contains("@font-face", stylesheet, StringComparison.Ordinal);
+        Assert.Contains("font-family: \"ui-icons-material\"", stylesheet, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MappedGlyphsTrimWhitespaceAndCountDistinctRegisteredGlyphs()
+    {
+        ServiceCollection services = new();
+        _ = services.AddSingleton<IWebMappedGlyphs>(new StubMappedGlyphs([" ms-content-copy ", " ms-content-copy-outlined "]));
+        _ = services.AddMaterialWebIcons(MaterialIcons.ContentCopy);
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+        var stylesheet = Assert.Single(provider.GetServices<WebAssetDescriptor>(), static asset => asset.Kind == UIWebAssetKind.Css).Content;
+
+        Assert.NotNull(stylesheet);
+        Assert.Contains("1 registered glyph(s)", stylesheet, StringComparison.Ordinal);
+        Assert.True(provider.GetRequiredService<IWebIconPack>().TryWriteDeclarations(" ms-content-copy ", new StringBuilder()));
+    }
+
+    private sealed class StubMappedGlyphs(string[] icons) : IWebMappedGlyphs
+    {
+        public System.Collections.Generic.IReadOnlyCollection<string> MappedIcons { get; } = icons;
+    }
+
     private static IWebIconPack Pack(params string[] names)
     {
         ServiceCollection services = new();
